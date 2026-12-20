@@ -51,8 +51,10 @@ export function buildWhatsAppMessage(answers: QuizAnswers): string {
   return encodeURIComponent(lines.join('\n'));
 }
 
+export const WHATSAPP_NUMBER = '6285122936027';
+
 export function buildWhatsAppUrl(answers: QuizAnswers): string {
-  return `https://api.whatsapp.com/send?text=${buildWhatsAppMessage(answers)}`;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(answers)}`;
 }
 
 export function calculateQuizScore(selectedIndices: number[], correctIndices: number[]): number {

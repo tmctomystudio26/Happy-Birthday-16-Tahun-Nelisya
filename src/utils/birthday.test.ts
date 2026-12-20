@@ -40,7 +40,7 @@ test('buildWhatsAppUrl includes 16th birthday, Cimahi-Cilacap timeline, and self
     cakeSummary: 'Matcha + Krim Putih (Sweet 16)',
   };
   const url = buildWhatsAppUrl(answers);
-  assert.ok(url.startsWith('https://api.whatsapp.com/send?text='));
+  assert.ok(url.startsWith('https://wa.me/6285122936027?text='));
   const decoded = decodeURIComponent(buildWhatsAppMessage(answers));
   assert.match(decoded, /ke-16/);
   assert.match(decoded, /Cimahi, 20 Desember 2010 - Cilacap, 20 Desember 2026/);

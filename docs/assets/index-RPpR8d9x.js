@@ -16868,8 +16868,9 @@ function buildWhatsAppMessage(answers) {
 	if (answers.cakeSummary) lines.push(`Kue Impian ke-16: ${answers.cakeSummary}`);
 	return encodeURIComponent(lines.join("\n"));
 }
+var WHATSAPP_NUMBER = "6285122936027";
 function buildWhatsAppUrl(answers) {
-	return `https://api.whatsapp.com/send?text=${buildWhatsAppMessage(answers)}`;
+	return `https://wa.me/${WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(answers)}`;
 }
 function calculateQuizScore(selectedIndices, correctIndices) {
 	let score = 0;
