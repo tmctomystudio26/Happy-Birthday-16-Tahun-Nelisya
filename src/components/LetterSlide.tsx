@@ -64,21 +64,6 @@ export const LetterSlide: React.FC<LetterSlideProps> = ({ active, visible, answe
     };
   }, [active]);
 
-  const handleSkipTyping = () => {
-    if (typeItRef.current) {
-      try {
-        typeItRef.current.destroy();
-      } catch {
-        // ignore
-      }
-      typeItRef.current = null;
-    }
-    if (letterRef.current) {
-      letterRef.current.innerHTML = SITE_CONTENT.letterSlide.letterHtml;
-    }
-    setShowButton(true);
-  };
-
   const handleWhatsApp = async () => {
     await Swal.fire({
       html: SITE_CONTENT.whatsappAlertHtml,
@@ -111,15 +96,6 @@ export const LetterSlide: React.FC<LetterSlideProps> = ({ active, visible, answe
           }}
         />
       </div>
-      {!showButton && active && (
-        <button
-          type="button"
-          className="sejarah-skip-btn letter-skip-btn"
-          onClick={handleSkipTyping}
-        >
-          Tampilkan semua
-        </button>
-      )}
       <div id="Tombol" className={showButton ? 'show' : ''}>
         <button type="button" id="By" onClick={handleWhatsApp}>
           {SITE_CONTENT.letterSlide.whatsappButtonLabel}

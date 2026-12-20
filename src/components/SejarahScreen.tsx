@@ -11,7 +11,6 @@ export const SejarahScreen: React.FC<SejarahScreenProps> = ({ onContinue }) => {
   const typeItRef = useRef<TypeIt | null>(null);
   const [showButton, setShowButton] = useState(false);
   const [closing, setClosing] = useState(false);
-  const [typedDone, setTypedDone] = useState(false);
 
   useEffect(() => {
     const el = textRef.current;
@@ -27,7 +26,6 @@ export const SejarahScreen: React.FC<SejarahScreenProps> = ({ onContinue }) => {
         html: true,
         cursor: true,
         afterComplete: () => {
-          setTypedDone(true);
           window.setTimeout(() => {
             setShowButton(true);
           }, 400);
@@ -49,22 +47,6 @@ export const SejarahScreen: React.FC<SejarahScreenProps> = ({ onContinue }) => {
       }
     };
   }, []);
-
-  const handleSkipTyping = () => {
-    if (typeItRef.current) {
-      try {
-        typeItRef.current.destroy();
-      } catch {
-        // ignore
-      }
-      typeItRef.current = null;
-    }
-    if (textRef.current) {
-      textRef.current.innerHTML = SITE_CONTENT.sejarah.html;
-    }
-    setTypedDone(true);
-    setShowButton(true);
-  };
 
   const handleContinue = () => {
     if (closing) return;
@@ -89,14 +71,6 @@ export const SejarahScreen: React.FC<SejarahScreenProps> = ({ onContinue }) => {
               {SITE_CONTENT.sejarah.buttonText}
             </button>
           </div>
-        ) : !typedDone ? (
-          <button
-            type="button"
-            className="sejarah-skip-btn"
-            onClick={handleSkipTyping}
-          >
-            Tampilkan semua
-          </button>
         ) : null}
       </div>
     </div>

@@ -7,7 +7,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Pagination } from 'swiper/modules';
 import type { Swiper as SwiperInstance } from 'swiper';
-import { Volume2, VolumeX } from 'lucide-react';
 import 'swiper/css';
 import 'swiper/css/pagination';
 
@@ -50,10 +49,29 @@ export default function App() {
 
   const swiperRef = useRef<SwiperInstance | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const musicWantedRef = useRef(false);
-  const manualPauseRef = useRef(false);
   const resumeTimerRef = useRef<number | null>(null);
-  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+
+  const requestAppFullscreen = () => {
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+    };
+    if (document.fullscreenElement || doc.webkitFullscreenElement) return;
+    const el = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    };
+    try {
+      if (typeof el.requestFullscreen === 'function') {
+        const res = el.requestFullscreen({ navigationUI: 'hide' } as FullscreenOptions);
+        if (res && typeof (res as Promise<void>).catch === 'function') {
+          (res as Promise<void>).catch(() => {});
+        }
+      } else if (typeof el.webkitRequestFullscreen === 'function') {
+        el.webkitRequestFullscreen();
+      }
+    } catch {
+      // Abaikan jika browser membatasi mode layar penuh
+    }
+  };
 
   useEffect(() => {
     document.title = SITE_CONTENT.title;
@@ -74,28 +92,19 @@ export default function App() {
     };
 
     const ensurePlaying = () => {
-      if (!musicWantedRef.current || manualPauseRef.current) return;
       audio.loop = true;
-      audio
-        .play()
-        .then(() => setIsMusicPlaying(true))
-        .catch(() => setIsMusicPlaying(false));
+      audio.play().catch(() => {
+        // Browser memblokir autoplay sebelum interaksi pertama; akan dicoba lagi saat disentuh
+      });
     };
 
-    const handlePlay = () => setIsMusicPlaying(true);
-
     const handleEnded = () => {
-      if (!musicWantedRef.current || manualPauseRef.current) {
-        setIsMusicPlaying(false);
-        return;
-      }
       audio.currentTime = 0;
       ensurePlaying();
     };
 
     const handlePause = () => {
-      setIsMusicPlaying(false);
-      if (!musicWantedRef.current || manualPauseRef.current || audio.ended) return;
+      if (audio.ended) return;
       clearResumeTimer();
       resumeTimerRef.current = window.setTimeout(() => {
         ensurePlaying();
@@ -103,65 +112,57 @@ export default function App() {
     };
 
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible' && musicWantedRef.current && !manualPauseRef.current && audio.paused) {
+      if (document.visibilityState === 'visible' && audio.paused) {
         ensurePlaying();
       }
     };
 
-    audio.addEventListener('play', handlePlay);
+    const handleFirstInteraction = () => {
+      requestAppFullscreen();
+      if (audio.paused) {
+        ensurePlaying();
+      }
+    };
+
+    ensurePlaying();
+
     audio.addEventListener('ended', handleEnded);
     audio.addEventListener('pause', handlePause);
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    document.addEventListener('pointerdown', handleFirstInteraction, { passive: true });
+    document.addEventListener('touchstart', handleFirstInteraction, { passive: true });
+    document.addEventListener('keydown', handleFirstInteraction, { passive: true });
 
     return () => {
       clearResumeTimer();
-      audio.removeEventListener('play', handlePlay);
       audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('pause', handlePause);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener('pointerdown', handleFirstInteraction);
+      document.removeEventListener('touchstart', handleFirstInteraction);
+      document.removeEventListener('keydown', handleFirstInteraction);
     };
   }, []);
 
   const startMusic = () => {
     const audio = audioRef.current;
-    musicWantedRef.current = true;
-    manualPauseRef.current = false;
     if (!audio) return;
     audio.loop = true;
     if (audio.ended) {
       audio.currentTime = 0;
     }
-    audio
-      .play()
-      .then(() => setIsMusicPlaying(true))
-      .catch(() => setIsMusicPlaying(false));
-  };
-
-  const handleToggleMusic = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-
-    if (isMusicPlaying || (!audio.paused && musicWantedRef.current)) {
-      musicWantedRef.current = false;
-      manualPauseRef.current = true;
-      if (resumeTimerRef.current !== null) {
-        window.clearTimeout(resumeTimerRef.current);
-        resumeTimerRef.current = null;
-      }
-      audio.pause();
-      setIsMusicPlaying(false);
-    } else {
-      startMusic();
-    }
+    audio.play().catch(() => {});
   };
 
   const handleStartOverlay = () => {
+    requestAppFullscreen();
     startMusic();
     setStage('sejarah');
   };
 
   const handleFinishSejarah = () => {
-    if (musicWantedRef.current && audioRef.current?.paused && !manualPauseRef.current) {
+    requestAppFullscreen();
+    if (audioRef.current?.paused) {
       startMusic();
     }
     setStage('slides');
@@ -193,19 +194,8 @@ export default function App() {
         playsInline
       />
 
-      {/* Background sengaja dikosongkan sementara sampai desain background custom siap */}
+      {/* Background gambar custom */}
       <div className="site-bg-placeholder" aria-hidden="true" />
-
-      <button
-        type="button"
-        className={`music-toggle-btn ${isMusicPlaying ? 'playing' : ''}`}
-        onClick={handleToggleMusic}
-        aria-label={isMusicPlaying ? 'Matikan musik ulang tahun' : 'Putar musik ulang tahun'}
-        aria-pressed={isMusicPlaying}
-      >
-        {isMusicPlaying ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}
-        <span>{isMusicPlaying ? 'Musik On' : 'Musik Off'}</span>
-      </button>
 
       <div className="site-watermark">{SITE_CONTENT.watermark}</div>
 

@@ -17,7 +17,11 @@ export const OverlayScreen: React.FC<OverlayScreenProps> = ({ onStart }) => {
             <span>{SITE_CONTENT.domicileCity}, {SITE_CONTENT.celebrationDateDisplay}</span>
           </div>
         </div>
-        <h1 className="overlay-title">{SITE_CONTENT.overlay.title}</h1>
+        <h1 className="overlay-title">
+          Selamat Ulang Tahun
+          <br />
+          <span className="overlay-nowrap">ke-{SITE_CONTENT.age}, {SITE_CONTENT.celebrantShortName}! 🎉</span>
+        </h1>
         <button
           type="button"
           className="gift-open-btn"
@@ -26,7 +30,9 @@ export const OverlayScreen: React.FC<OverlayScreenProps> = ({ onStart }) => {
         >
           🎁
         </button>
-        <p className="overlay-hint">{SITE_CONTENT.overlay.buttonText}</p>
+        <p className="overlay-hint">
+          Ketuk kado untuk membuka kejutan &amp;&nbsp;<span className="overlay-nowrap">musik! 🎁</span>
+        </p>
       </div>
     </div>
   );
