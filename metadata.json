@@ -1,0 +1,6 @@
+{
+  "name": "WebStudio & AI Editor Suite",
+  "description": "An advanced web extraction, visual editing, and AI-powered website builder inspired by Bolt & static site workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
